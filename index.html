@@ -18,9 +18,16 @@
       margin-bottom: 20px;
       box-shadow: 0px 0px 5px #aaa;
     }
+    .linha {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .linha input {
+      flex: 1;
+    }
     .formulario input, .formulario textarea {
       width: 100%;
-      margin-bottom: 10px;
       padding: 8px;
       border: 1px solid #ccc;
       border-radius: 5px;
@@ -36,7 +43,6 @@
     .btn:hover {
       background: #555;
     }
-    /* Estilo do layout PDF */
     #pdfContent {
       width: 800px;
       background: white;
@@ -78,25 +84,34 @@
     <input type="text" id="solicitante">
     <label>Motivo da Viagem</label>
     <textarea id="motivo"></textarea>
-    <label>Origem</label>
-    <input type="text" id="origem">
-    <label>Destino</label>
-    <input type="text" id="destino">
-    <label>Data Ida</label>
+
+    <h3>Trecho de Ida</h3>
+    <div class="linha">
+      <input type="text" id="logradouroIda" placeholder="Logradouro">
+      <input type="text" id="cidadeIda" placeholder="Cidade">
+      <input type="text" id="estadoIda" placeholder="Estado">
+    </div>
     <input type="date" id="dataIda">
-    <label>Data Retorno</label>
-    <input type="date" id="dataRetorno">
+
+    <h3>Trecho de Volta</h3>
+    <div class="linha">
+      <input type="text" id="logradouroVolta" placeholder="Logradouro">
+      <input type="text" id="cidadeVolta" placeholder="Cidade">
+      <input type="text" id="estadoVolta" placeholder="Estado">
+    </div>
+    <input type="date" id="dataVolta">
+
     <br>
     <button class="btn" onclick="gerarPDF()">Gerar PDF</button>
   </div>
 
-  <!-- Layout que será exportado para PDF -->
+  <!-- Layout PDF -->
   <div id="pdfContent" style="display:none;">
     <div class="header">REQUISIÇÃO DE TRANSPORTE</div>
     <table>
       <tr>
         <td><b>Data da solicitação</b><br><span id="outDataSolicitacao"></span></td>
-        <td><b>Projeto/ Centro de Custo</b><br><span id="outProjeto"></span></td>
+        <td><b>Projeto / Centro de Custo</b><br><span id="outProjeto"></span></td>
       </tr>
       <tr>
         <td colspan="2"><b>Solicitante</b><br><span id="outSolicitante"></span></td>
@@ -109,30 +124,54 @@
     <h3 style="margin-top:15px;">TRECHOS</h3>
     <table>
       <tr>
-        <td><b>Origem</b><br><span id="outOrigem"></span></td>
-        <td><b>Data Ida</b><br><span id="outDataIda"></span></td>
+        <th colspan="2">Ida</th>
       </tr>
       <tr>
-        <td><b>Destino</b><br><span id="outDestino"></span></td>
-        <td><b>Data Retorno</b><br><span id="outDataRetorno"></span></td>
+        <td colspan="2">
+          <b>Logradouro:</b> <span id="outLogradouroIda"></span> &nbsp; | 
+          <b>Cidade:</b> <span id="outCidadeIda"></span> &nbsp; | 
+          <b>Estado:</b> <span id="outEstadoIda"></span>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2"><b>Data Ida</b><br><span id="outDataIda"></span></td>
+      </tr>
+      <tr>
+        <th colspan="2">Volta</th>
+      </tr>
+      <tr>
+        <td colspan="2">
+          <b>Logradouro:</b> <span id="outLogradouroVolta"></span> &nbsp; | 
+          <b>Cidade:</b> <span id="outCidadeVolta"></span> &nbsp; | 
+          <b>Estado:</b> <span id="outEstadoVolta"></span>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2"><b>Data Volta</b><br><span id="outDataVolta"></span></td>
       </tr>
     </table>
   </div>
 
   <script>
     async function gerarPDF() {
-      // Preenche o layout com os dados do formulário
+      // Preenche layout PDF
       document.getElementById("outDataSolicitacao").innerText = document.getElementById("dataSolicitacao").value;
       document.getElementById("outProjeto").innerText = document.getElementById("projeto").value;
       document.getElementById("outSolicitante").innerText = document.getElementById("solicitante").value;
       document.getElementById("outMotivo").innerText = document.getElementById("motivo").value;
-      document.getElementById("outOrigem").innerText = document.getElementById("origem").value;
-      document.getElementById("outDestino").innerText = document.getElementById("destino").value;
+
+      document.getElementById("outLogradouroIda").innerText = document.getElementById("logradouroIda").value;
+      document.getElementById("outCidadeIda").innerText = document.getElementById("cidadeIda").value;
+      document.getElementById("outEstadoIda").innerText = document.getElementById("estadoIda").value;
       document.getElementById("outDataIda").innerText = document.getElementById("dataIda").value;
-      document.getElementById("outDataRetorno").innerText = document.getElementById("dataRetorno").value;
+
+      document.getElementById("outLogradouroVolta").innerText = document.getElementById("logradouroVolta").value;
+      document.getElementById("outCidadeVolta").innerText = document.getElementById("cidadeVolta").value;
+      document.getElementById("outEstadoVolta").innerText = document.getElementById("estadoVolta").value;
+      document.getElementById("outDataVolta").innerText = document.getElementById("dataVolta").value;
 
       const pdfContent = document.getElementById("pdfContent");
-      pdfContent.style.display = "block"; // mostrar conteúdo antes de capturar
+      pdfContent.style.display = "block";
 
       const canvas = await html2canvas(pdfContent);
       const imgData = canvas.toDataURL("image/png");
@@ -147,7 +186,7 @@
       pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
       pdf.save("Requisicao_Transporte.pdf");
 
-      pdfContent.style.display = "none"; // esconder novamente
+      pdfContent.style.display = "none";
     }
   </script>
 
