@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Requisição de Transporte</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f2f2f2;
+    }
+    .formulario {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0px 0px 5px #aaa;
+    }
+    .formulario input, .formulario textarea {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #333;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #555;
+    }
+    /* Estilo do layout PDF */
+    #pdfContent {
+      width: 800px;
+      background: white;
+      padding: 20px;
+      margin: auto;
+      font-size: 14px;
+      border: 1px solid #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    table, th, td {
+      border: 1px solid #000;
+    }
+    th, td {
+      padding: 6px;
+      text-align: left;
+    }
+    .header {
+      text-align: center;
+      background: #ddd;
+      font-weight: bold;
+      padding: 10px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="formulario">
+    <h2>Preencha os Dados</h2>
+    <label>Data da Solicitação</label>
+    <input type="date" id="dataSolicitacao">
+    <label>Projeto / Centro de Custo</label>
+    <input type="text" id="projeto">
+    <label>Solicitante</label>
+    <input type="text" id="solicitante">
+    <label>Motivo da Viagem</label>
+    <textarea id="motivo"></textarea>
+    <label>Origem</label>
+    <input type="text" id="origem">
+    <label>Destino</label>
+    <input type="text" id="destino">
+    <label>Data Ida</label>
+    <input type="date" id="dataIda">
+    <label>Data Retorno</label>
+    <input type="date" id="dataRetorno">
+    <br>
+    <button class="btn" onclick="gerarPDF()">Gerar PDF</button>
+  </div>
+
+  <!-- Layout que será exportado para PDF -->
+  <div id="pdfContent" style="display:none;">
+    <div class="header">REQUISIÇÃO DE TRANSPORTE</div>
+    <table>
+      <tr>
+        <td><b>Data da solicitação</b><br><span id="outDataSolicitacao"></span></td>
+        <td><b>Projeto/ Centro de Custo</b><br><span id="outProjeto"></span></td>
+      </tr>
+      <tr>
+        <td colspan="2"><b>Solicitante</b><br><span id="outSolicitante"></span></td>
+      </tr>
+      <tr>
+        <td colspan="2"><b>Motivo da Viagem</b><br><span id="outMotivo"></span></td>
+      </tr>
+    </table>
+
+    <h3 style="margin-top:15px;">TRECHOS</h3>
+    <table>
+      <tr>
+        <td><b>Origem</b><br><span id="outOrigem"></span></td>
+        <td><b>Data Ida</b><br><span id="outDataIda"></span></td>
+      </tr>
+      <tr>
+        <td><b>Destino</b><br><span id="outDestino"></span></td>
+        <td><b>Data Retorno</b><br><span id="outDataRetorno"></span></td>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    async function gerarPDF() {
+      // Preenche o layout com os dados do formulário
+      document.getElementById("outDataSolicitacao").innerText = document.getElementById("dataSolicitacao").value;
+      document.getElementById("outProjeto").innerText = document.getElementById("projeto").value;
+      document.getElementById("outSolicitante").innerText = document.getElementById("solicitante").value;
+      document.getElementById("outMotivo").innerText = document.getElementById("motivo").value;
+      document.getElementById("outOrigem").innerText = document.getElementById("origem").value;
+      document.getElementById("outDestino").innerText = document.getElementById("destino").value;
+      document.getElementById("outDataIda").innerText = document.getElementById("dataIda").value;
+      document.getElementById("outDataRetorno").innerText = document.getElementById("dataRetorno").value;
+
+      const pdfContent = document.getElementById("pdfContent");
+      pdfContent.style.display = "block"; // mostrar conteúdo antes de capturar
+
+      const canvas = await html2canvas(pdfContent);
+      const imgData = canvas.toDataURL("image/png");
+
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "pt", "a4");
+
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      pdf.save("Requisicao_Transporte.pdf");
+
+      pdfContent.style.display = "none"; // esconder novamente
+    }
+  </script>
+
+</body>
+</html>
